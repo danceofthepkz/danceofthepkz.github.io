@@ -159,13 +159,13 @@
         ],
         "tags": "Computational modeling · Senior thesis",
         "meta": "2026 — 2027",
-        "claim": "Ten reinforcement-learning models that separate what a learner knows from its pull toward repeating recent choices.",
+        "claim": "Eighteen reinforcement-learning models and two GLMs show that a mouse's drifting side bias is followed, not produced, by its tendency to repeat recent choices.",
         "authors": [
           "Kangze Peng",
           "Joshua Goldwyn"
         ],
-        "image": "assets/pubs/thesis-models-thumb.jpg",
-        "imageAlt": "Real versus simulated learning curves for one mouse (GS027) under ten reinforcement-learning models, with each model's BIC difference from the best fit.",
+        "image": "assets/pubs/thesis-ranking.png",
+        "imageAlt": "Held-out prediction of eighteen reinforcement-learning models in 19 mice. The eight models with a choice kernel rank first; every model without one is about 1.5% worse per trial.",
         "links": [
           {
             "label": "Interactive article",
@@ -178,41 +178,45 @@
             {
               "heading": "Question",
               "paragraphs": [
-                "Is a learner's side bias something it learns from reward, or a reward-independent tendency to repeat what it has been doing? Choices alone can be fit by several of these stories, so the comparison has to be designed so the stories make different predictions."
+                "[Collina et al. (2025)](https://doi.org/10.1038/s41598-024-82219-8) found that some mice show a choice bias that drifts over training, and linked the drift to a choice-history model. I reanalyzed their 19 mice to ask three things. Does the bias drift in all mice, or only in that group? If it depends on the mouse's history, is it the history of its own choices or of its feedback? And does the history term that helps prediction explain the drift, or only follow it?"
               ]
             },
             {
               "heading": "Approach",
               "paragraphs": [
-                "A family of ten reinforcement-learning models assembled from interchangeable parts. Every model adds a few terms into a logit, turns it into the probability of choosing High, and updates what it tracks after the outcome. The models differ only in which terms enter and what gets updated.",
-                "**Baselines.** No learning (M1) and a noisy win-stay/lose-shift rule (M2).",
-                "**Two learning families.** The S family learns a value for every stimulus–action pair. The A family, the model of Collina et al. (2025) implemented as in their code, learns only how reliable each action is, with the stimulus mapping built in.",
-                "**Two add-ons.** R lets the learner drift toward whichever side has paid off recently. C is a choice kernel that captures reward-independent repetition, the piece the original model did not test."
+                "**Two descriptive models.** A static GLM gives the strategy after learning with fixed weights. A dynamic GLM (PsyTrack) lets the bias and the stimulus weight change from trial to trial, which shows whether the bias drifts at all.",
+                "**Eighteen reinforcement-learning models assembled from parts.** Every model adds a few terms into a logit, turns it into the probability of choosing High, and updates what it tracks after the outcome. The models differ only in which terms enter and what gets updated.",
+                "**Three ways to learn the task.** S learns a value for every stimulus–action pair. A is the three-parameter model of Collina et al., implemented as in their code, and B is their choice-history model, which also updates the unchosen action.",
+                "**Three history modules.** C is a choice kernel that captures reward-independent repetition, the piece the original model did not test. F is the same kind of running average signed by the outcome. R lets the learner drift toward whichever side has paid off recently. Two baselines, a fixed bias (M1) and a noisy win-stay/lose-shift rule (M2), complete the set."
               ]
             },
             {
               "heading": "Evaluation",
               "paragraphs": [
-                "Each model is fit to each mouse by maximum likelihood with several random starts, and learned values carry over from one day to the next. Correction trials update the model but are left out of the likelihood; the analysis is also run with them included.",
-                "Models are compared with BIC and group-level Bayesian model selection (Stephan et al., 2009; Rigoux et al., 2014). Following Wilson and Collins (2019), parameter and model recovery are checked on simulated data before any real-data result is trusted, and a result only counts if it holds in both the S and the A family."
+                "Each model is fit to each mouse by maximum likelihood with several random starts, and scored on held-out sessions with five-fold cross-validation. Correction trials update the model but are left out of the likelihood. BIC and group-level Bayesian model selection (Stephan et al., 2009; Rigoux et al., 2014) are reported as supporting evidence.",
+                "Following Wilson and Collins (2019), the models are also checked in two other ways. Model recovery on simulated data shows which modules the comparison could detect if they were there. And every fitted model is run on its own, to see whether it reproduces each mouse's learning curves and not only its next choice."
               ]
             },
             {
-              "heading": "Preliminary results",
+              "heading": "Results so far",
               "figure": true,
               "paragraphs": [
-                "For one mouse (GS027), the model with the lowest BIC, A+C, does not reproduce the observed learning curves, while S0, A0 and A+R follow them more closely. A good score and a good account of learning are not the same thing; the group-level analysis is in progress."
+                "**The bias drifts in every mouse.** The dynamic GLM predicted held-out choices better than the static one in all 19 mice, during training and after learning, and by about the same amount in the mice the paper called drifting and stationary.",
+                "**Choice history is the only module that helps.** The eight models with a choice kernel rank first, and every model without one predicts about 1.5% worse per trial. The reward-dependent terms (F, R and the extra update of the original choice-history model) add nothing on average. The choice kernel helps drifting and stationary mice equally.",
+                "**Predicting choices is not the same as producing learning.** When the fitted models are simulated, the ones with a choice kernel reproduce the learning curves worse than the ones without it, and for none of the 19 mice is a choice-kernel model the closest.",
+                "**The choice kernel follows the bias.** Its term moves together with the bias estimated by the dynamic GLM (median correlation 0.55, positive in 18 of 19 mice). So it works as a running readout of the mouse's current side preference; it does not explain where the drift comes from.",
+                "Two limits apply. In model recovery the comparison rarely selected a module that was absent but often missed one that was present, so the null results for F and R are weak evidence. And in this task the feedback kernel is the same as a running average of past correct answers, so reward history cannot be separated from stimulus history. The thesis is in progress and these results are preliminary."
               ]
             },
             {
               "heading": "My contribution",
               "paragraphs": [
-                "Designed the model family, implemented and fit all ten models, ran the model comparison and recovery analyses, and built the [interactive article](https://danceofthepkz.github.io/behavioral-modeling-thesis/auditory_categorization_learning/). Advised by [Prof. Joshua Goldwyn](https://www.swarthmore.edu/joshua-goldwyn); data from the [Geffen Lab](https://hosting.med.upenn.edu/hearing/) at Penn."
+                "Designed the model family, implemented and fit all eighteen models, ran the GLM, cross-validation, simulation and recovery analyses, and built the [interactive article](https://danceofthepkz.github.io/behavioral-modeling-thesis/auditory_categorization_learning/). Advised by [Prof. Joshua Goldwyn](https://www.swarthmore.edu/joshua-goldwyn); data from the [Geffen Lab](https://hosting.med.upenn.edu/hearing/) at Penn."
               ]
             }
           ],
           "table": {
-            "caption": "The ten models and their free parameters.",
+            "caption": "The eighteen models and their free parameters.",
             "head": [
               "Model",
               "Adds",
@@ -245,34 +249,55 @@
                 "6"
               ],
               [
-                "S+R+C",
-                "+ both",
+                "S+F",
+                "+ feedback kernel",
+                "6"
+              ],
+              [
+                "S+R+C, S+R+F, S+F+C",
+                "+ two modules",
                 "8"
               ],
               [
+                "S+R+F+C",
+                "+ all three",
+                "10"
+              ],
+              [
                 "A0",
-                "Action reliability (Collina et al.)",
+                "Three-parameter model (Collina et al.)",
                 "3"
               ],
               [
-                "A+R",
-                "+ choice-history update",
-                "4"
-              ],
-              [
-                "A+C",
-                "+ choice kernel",
+                "A+C, A+F",
+                "+ one kernel",
                 "5"
               ],
               [
-                "A+R+C",
-                "+ both",
+                "A+F+C",
+                "+ both kernels",
+                "7"
+              ],
+              [
+                "B0",
+                "Choice-history model (Collina et al.)",
+                "4"
+              ],
+              [
+                "B+C, B+F",
+                "+ one kernel",
                 "6"
+              ],
+              [
+                "B+F+C",
+                "+ both kernels",
+                "8"
               ]
             ]
           },
-          "figureCaption": "Real versus simulated learning curves for mouse GS027 under each model, with ΔBIC relative to the best-scoring model."
-        }
+          "figureCaption": "Held-out prediction of the eighteen models in 19 mice (five-fold cross-validation over sessions). For each mouse, how much worse each model predicts than that mouse's best model; large dots are medians, blue for models with a choice kernel."
+        },
+        "imageFit": "contain"
       },
       {
         "slug": "kickapoo",
